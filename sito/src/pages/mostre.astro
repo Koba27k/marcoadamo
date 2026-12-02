@@ -1,0 +1,74 @@
+---
+import Base from "../layouts/Base.astro";
+import Guida from "../components/Guida.astro";
+import { mostre } from "../data/archivio";
+import { periodo, anno } from "../scripts/date";
+import { persona, luogo } from "../data/seo";
+
+const gruppi = [
+  { titolo: "Personali", voci: mostre.filter((m) => m.tipo === "Personale") },
+  { titolo: "Collettive, fiere ed eventi", voci: mostre.filter((m) => m.tipo !== "Personale") },
+];
+const elencoMostre = {
+  "@type": "ItemList",
+  itemListElement: mostre.map((x, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "ExhibitionEvent",
+      name: x.titolo,
+      startDate: x.inizio,
+      ...(x.fine && { endDate: x.fine }),
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      location: luogo(x.luogo, x.citta || undefined),
+      about: persona,
+    },
+  })),
+};
+---
+
+<Base
+  titolo="Mostre"
+  descrizione={`Le mostre personali e collettive di Marco Adamo: ${gruppi[0].voci.map((x) => `${x.titolo} (${x.citta}, ${anno(x.inizio)})`).join(", ")}.`}
+  tema="chiaro"
+  pagina={{ "@type": "CollectionPage", mainEntity: elencoMostre }}
+>
+  <header class="intestazione">
+    <h1 class="titolo-pagina rivela">Mostre</h1>
+    <p class="intro spostato rivela">Personali e collettive dal 2024, dalla più recente.</p>
+  </header>
+
+  {gruppi.map((g) => (
+    <section class="elenco">
+      <h2 class="elenco_titolo h3 rivela">{g.titolo}</h2>
+      <ol class="mostre">
+        {g.voci.map((m) => (
+          <li class="mostra rivela">
+            <span class="mostra_anno etichetta">{anno(m.inizio)}</span>
+            <span class="mostra_titolo h4"><em>{m.titolo}</em></span>
+            <span class="mostra_luogo">{[m.luogo, m.citta].filter(Boolean).join(", ")}</span>
+            <span class="mostra_date didascalia">{periodo(m.inizio, m.fine)}{m.tipo !== "Personale" && m.tipo !== "Collettiva" && ` · ${m.tipo}`}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
+  <Guida sopra="Continua con" href="/performance/" testo="Performance" tema="scuro" />
+</Base>
+
+<style>
+  .elenco { margin-bottom: 130px; }
+  .elenco_titolo { margin-bottom: 30px; }
+  .mostra {
+    display: grid; grid-template-columns: 120px 1.2fr 1fr; grid-template-areas: "anno titolo date" "anno luogo date";
+    gap: 6px 40px; align-items: baseline; padding: 30px 0; border-top: 1px solid var(--riga);
+  }
+  .mostra_anno { grid-area: anno; }
+  .mostra_titolo { grid-area: titolo; margin: 0; }
+  .mostra_luogo { grid-area: luogo; color: var(--secondario); }
+  .mostra_date { grid-area: date; }
+  @media (max-width: 980px) {
+    .mostra { grid-template-columns: 1fr; grid-template-areas: "anno" "titolo" "luogo" "date"; }
+  }
+</style>

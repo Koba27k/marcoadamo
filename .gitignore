@@ -1,0 +1,23 @@
+# Dipendenze e file generati, anche nelle sottocartelle (sito/ e animazione-logo/ hanno anche i loro .gitignore)
+node_modules/
+dist/
+.astro/
+animazione-logo/out/
+__pycache__/
+
+# shortcut: animazione-logo/ ha un suo repository git vuoto (creato da Remotion, nessun commit) e git non può includerlo.
+# Per versionarlo: cancellare animazione-logo/.git e togliere questa riga.
+animazione-logo/
+
+# Screenshot di lavoro dei collaudi nel browser
+.playwright-mcp/
+
+# Segreti e file di sistema
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/

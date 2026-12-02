@@ -1,0 +1,196 @@
+<!doctype html>
+<!-- PROTOTIPO usa-e-getta. Domanda: quale animazione d'apertura per il logo MA?
+     4 varianti sulla stessa pagina: ?variant=a | a2 | b | c, oppure frecce ← → per scorrere. -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Logo MA — animazione</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F1EA;--ink:#141414;--mute:#8a877f}
+body.dark{--bg:#1C1E1F;--ink:#ECE9E2;--mute:#7d8083}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:13px/1.4 Inter,system-ui,sans-serif;overflow:hidden;transition:background .6s,color .6s}
+.noanim,.noanim *{transition:none!important}
+
+/* il logo parte al centro e poi "atterra" nell'header */
+.logo{position:fixed;left:50%;top:46%;width:min(56vmin,480px);transform:translate(-50%,-50%);transition:left 1.2s cubic-bezier(.7,0,.2,1),top 1.2s cubic-bezier(.7,0,.2,1),width 1.2s cubic-bezier(.7,0,.2,1)}
+.logo svg{display:block;width:100%;height:auto;overflow:visible}
+.docked .logo{left:60px;top:56px;width:52px}
+
+.rim,.seam{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;transition:stroke-width 1.2s,stroke .6s}
+.rim{stroke-width:10}.seam{stroke-width:8}
+/* a 52px il tratto sottile sparirebbe: lo ingrossiamo mentre si rimpicciolisce */
+.docked .rim{stroke-width:30}.docked .seam{stroke-width:24}
+.letters text{fill:var(--ink);font-family:"Cormorant Garamond",serif;font-weight:600;transition:fill .6s}
+.cell{fill:var(--c);opacity:0}
+.wave{fill:none;stroke:var(--ink);stroke-width:4;opacity:0}
+.ball,.wave,.letters{transform-box:fill-box;transform-origin:center}
+.ref{display:none}
+
+/* A · Tracciato: la circonferenza si disegna come una traiettoria, poi le cuciture dal centro verso fuori */
+.play[data-v=a] .rim{stroke-dasharray:1 1;animation:draw 1.1s cubic-bezier(.6,0,.3,1) both}
+.play[data-v=a] .seam{stroke-dasharray:1 1;animation:draw .55s ease-out both;animation-delay:calc(.9s + var(--d))}
+.play[data-v=a] .letters{animation:rise .8s ease-out 2.1s both}
+
+/* A2 · Traiettoria: una linea di campo entra da sinistra, si arrotola nel pallone e ci sparisce dentro */
+.ground{display:none;fill:none;stroke:var(--ink);stroke-width:10;stroke-linecap:round}
+.play[data-v=a2] .ground{display:inline;stroke-dasharray:1 1;animation:trail 1.5s both}
+.play[data-v=a2] .rim{stroke-dasharray:1 1;animation:draw 1s cubic-bezier(.2,.7,.3,1) .7s both}
+.play[data-v=a2] .seam{stroke-dasharray:1 1;animation:draw .5s ease-out both;animation-delay:calc(1.5s + var(--d))}
+.play[data-v=a2] .letters{animation:rise .8s ease-out 2.4s both}
+@keyframes trail{0%{stroke-dashoffset:1;animation-timing-function:cubic-bezier(.5,0,1,1)}47%{stroke-dashoffset:0;animation-timing-function:cubic-bezier(.4,0,.2,1)}100%{stroke-dashoffset:-1}}
+
+/* B · Pallonata: il pallone entra rotolando, colpisce, lascia un'onda */
+.play[data-v=b] .ball{animation:roll 1.25s cubic-bezier(.2,.65,.3,1) both}
+.play[data-v=b] .wave{animation:wave 1s ease-out 1.05s forwards}
+.play[data-v=b] .letters{animation:rise .7s ease-out 1.4s both}
+
+/* C · Impronta a colori: come A, poi un lampo dei colori dei quadri che si spegne */
+.play[data-v=c] .rim{stroke-dasharray:1 1;animation:draw .9s cubic-bezier(.6,0,.3,1) both}
+.play[data-v=c] .seam{stroke-dasharray:1 1;animation:draw .4s ease-out both;animation-delay:calc(.7s + var(--d) * .6)}
+.play[data-v=c] .cell{animation:flash 1.5s ease-out both;animation-delay:calc(1.5s + var(--d) * .5)}
+.play[data-v=c] .letters{animation:rise .7s ease-out 1.7s both}
+
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes roll{from{transform:translateX(-3200px) rotate(-460deg)}84%{transform:none}91%{transform:scale(.94,1.05)}to{transform:none}}
+@keyframes wave{from{opacity:.45;transform:scale(1)}to{opacity:0;transform:scale(1.4)}}
+@keyframes flash{0%{opacity:0}12%{opacity:1}55%{opacity:1}100%{opacity:0}}
+
+/* confronto con il PNG originale */
+.cmp .ref{display:inline}
+.cmp .rim,.cmp .seam{stroke:#e0142c;opacity:.8}
+.cmp .letters text{fill:#e0142c;opacity:.75}
+
+/* header che compare dopo l'atterraggio */
+.site{position:fixed;top:56px;left:104px;right:40px;transform:translateY(-50%);display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;opacity:0;transition:opacity .8s .7s}
+.site nav{display:flex;gap:28px;color:var(--mute)}
+.hero{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);color:var(--mute);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:center;opacity:0;transition:opacity .8s 1s}
+.docked .site,.docked .hero{opacity:1}
+@media (max-width:760px){.site nav{display:none}}
+
+/* barra del prototipo: volutamente diversa dal design, così non si confonde con il sito */
+.ctrl{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);display:flex;gap:2px;flex-wrap:wrap;justify-content:center;padding:6px;background:#111;border:1px solid rgba(255,255,255,.14);border-radius:28px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+button{font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:none;color:#ddd;border:0;border-radius:22px;padding:9px 14px;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#111}
+button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+</style>
+</head>
+<body data-v="a">
+
+<div class="logo" role="img" aria-label="Logo Marco Adamo">
+<svg viewBox="185 205 840 870" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="disc"><path d="M605 1040A392 404 0 1 1 605 232A392 404 0 1 1 605 1040Z"/></clipPath>
+  </defs>
+  <image class="ref" href="../Logo%20Marco%20Adamo.png" x="-3" y="-3" width="1217" height="1293" opacity=".45"/>
+  <line class="ground" pathLength="1" x1="-1600" y1="1040" x2="605" y2="1040"/>
+  <path class="wave" d="M605 1040A392 404 0 1 1 605 232A392 404 0 1 1 605 1040Z"/>
+  <g class="ball">
+    <g clip-path="url(#disc)">
+      <polygon class="cell" style="--c:#FFD21F;--d:0s"   points="590,475 757,503 812,673 713,785 570,780 483,632"/>
+      <polygon class="cell" style="--c:#16C172;--d:.1s"  points="528,345 628,240 650,170 860,250 823,312 840,432 757,503 590,475"/>
+      <polygon class="cell" style="--c:#FF2E88;--d:.15s" points="345,350 528,345 590,475 483,632 327,632 247,492 200,340"/>
+      <polygon class="cell" style="--c:#00B4E6;--d:.15s" points="757,503 840,432 960,500 1040,560 980,650 915,735 812,673"/>
+      <polygon class="cell" style="--c:#1F4BFF;--d:.2s"  points="327,632 483,632 570,780 497,928 357,935 200,960 250,778"/>
+      <polygon class="cell" style="--c:#FF6B1A;--d:.2s"  points="812,673 915,735 907,870 960,960 845,937 762,925 713,785"/>
+      <polygon class="cell" style="--c:#7B3CFF;--d:.2s"  points="570,780 713,785 762,925 620,1040 497,928"/>
+      <polygon class="cell" style="--c:#FF6B1A;--d:.3s"  points="345,350 290,300 620,160 628,240 528,345"/>
+      <polygon class="cell" style="--c:#7B3CFF;--d:.3s"  points="840,432 823,312 860,250 1010,420 960,500"/>
+      <polygon class="cell" style="--c:#16C172;--d:.3s"  points="247,492 327,632 250,778 170,640"/>
+      <polygon class="cell" style="--c:#E3262F;--d:.35s" points="915,735 980,650 1040,760 907,870"/>
+      <polygon class="cell" style="--c:#FF2E88;--d:.35s" points="762,925 845,937 820,1080 620,1040"/>
+      <polygon class="cell" style="--c:#FFD21F;--d:.35s" points="497,928 620,1040 500,1090 357,935"/>
+    </g>
+    <!-- antiorario dal basso: così la linea di campo di A2 entra da sinistra e prosegue nel cerchio senza strappi -->
+    <path class="rim" pathLength="1" d="M605 1040A392 404 0 1 0 605 232A392 404 0 1 0 605 1040Z"/>
+    <!-- cuciture: --d = ritardo, dal centro verso il bordo -->
+    <line class="seam" pathLength="1" style="--d:0s"   x1="590" y1="475" x2="757" y2="503"/>
+    <line class="seam" pathLength="1" style="--d:0s"   x1="757" y1="503" x2="812" y2="673"/>
+    <line class="seam" pathLength="1" style="--d:0s"   x1="812" y1="673" x2="713" y2="785"/>
+    <line class="seam" pathLength="1" style="--d:0s"   x1="713" y1="785" x2="570" y2="780"/>
+    <line class="seam" pathLength="1" style="--d:0s"   x1="570" y1="780" x2="483" y2="632"/>
+    <line class="seam" pathLength="1" style="--d:0s"   x1="483" y1="632" x2="590" y2="475"/>
+    <line class="seam" pathLength="1" style="--d:.15s" x1="590" y1="475" x2="528" y2="345"/>
+    <line class="seam" pathLength="1" style="--d:.15s" x1="483" y1="632" x2="327" y2="632"/>
+    <line class="seam" pathLength="1" style="--d:.15s" x1="570" y1="780" x2="497" y2="928"/>
+    <line class="seam" pathLength="1" style="--d:.15s" x1="713" y1="785" x2="762" y2="925"/>
+    <line class="seam" pathLength="1" style="--d:.15s" x1="812" y1="673" x2="915" y2="735"/>
+    <line class="seam" pathLength="1" style="--d:.15s" x1="757" y1="503" x2="840" y2="432"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="528" y1="345" x2="345" y2="350"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="528" y1="345" x2="628" y2="240"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="840" y1="432" x2="823" y2="312"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="840" y1="432" x2="960" y2="500"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="915" y1="735" x2="980" y2="650"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="915" y1="735" x2="907" y2="870"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="762" y1="925" x2="845" y2="937"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="762" y1="925" x2="620" y2="1040"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="497" y1="928" x2="620" y2="1040"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="497" y1="928" x2="357" y2="935"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="327" y1="632" x2="247" y2="492"/>
+    <line class="seam" pathLength="1" style="--d:.3s"  x1="327" y1="632" x2="250" y2="778"/>
+  </g>
+  <!-- shortcut: lettere ricostruite con un font simile; da sostituire con i tracciati del logo originale quando arriva il vettoriale -->
+  <g class="letters">
+    <text x="333" y="545" font-size="222" textLength="164" lengthAdjust="spacingAndGlyphs">M</text>
+    <text x="340" y="857" font-size="222" textLength="157" lengthAdjust="spacingAndGlyphs">A</text>
+  </g>
+</svg>
+</div>
+
+<header class="site"><span>Marco Adamo</span><nav><span>Opere</span><span>Performance</span><span>Mostre</span><span>Studio</span><span>Stampa</span><span>Contatti</span></nav></header>
+<p class="hero">Qui parte il video dell'impatto</p>
+
+<div class="ctrl">
+  <button data-v="a">A · Tracciato</button>
+  <button data-v="a2">A2 · Traiettoria</button>
+  <button data-v="b">B · Pallonata</button>
+  <button data-v="c">C · Impronta a colori</button>
+  <button id="again">↻ Rigioca</button>
+  <button id="bg">Fondo chiaro / scuro</button>
+  <button id="cmp">Confronta con l'originale</button>
+</div>
+
+<script>
+const b = document.body, dock = {a: 3400, a2: 3800, b: 2700, c: 3900}, order = Object.keys(dock);
+let timer;
+function play(v) {
+  clearTimeout(timer);
+  try { history.replaceState(null, '', '?variant=' + v); } catch (e) {} // file:// può rifiutarlo: il link condivisibile funziona da server
+  b.classList.add('noanim');
+  b.classList.remove('play', 'docked', 'cmp');
+  b.dataset.v = v;
+  document.querySelectorAll('button[data-v]').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v));
+  document.getElementById('cmp').setAttribute('aria-pressed', false);
+  void b.offsetWidth;
+  b.classList.remove('noanim');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { b.classList.add('docked'); return; }
+  b.classList.add('play');
+  timer = setTimeout(() => b.classList.add('docked'), dock[v]);
+}
+document.querySelectorAll('button[data-v]').forEach(x => x.onclick = () => play(x.dataset.v));
+document.getElementById('again').onclick = () => play(b.dataset.v);
+document.getElementById('bg').onclick = () => b.classList.toggle('dark');
+document.getElementById('cmp').onclick = e => {
+  clearTimeout(timer);
+  b.classList.add('noanim');
+  b.classList.remove('play', 'docked');
+  const on = b.classList.toggle('cmp');
+  e.target.setAttribute('aria-pressed', on);
+  void b.offsetWidth;
+  b.classList.remove('noanim');
+};
+document.addEventListener('keydown', e => {
+  const step = {ArrowRight: 1, ArrowLeft: order.length - 1}[e.key];
+  if (step) play(order[(order.indexOf(b.dataset.v) + step) % order.length]);
+});
+const start = new URLSearchParams(location.search).get('variant');
+document.fonts.ready.then(() => play(order.includes(start) ? start : 'a'));
+</script>
+</body>
+</html>

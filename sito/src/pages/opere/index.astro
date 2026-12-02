@@ -1,0 +1,67 @@
+---
+import Base from "../../layouts/Base.astro";
+import Guida from "../../components/Guida.astro";
+import Griglia from "../../components/Griglia.astro";
+import { serie, tutteLeOpere, formato } from "../../data/opere";
+---
+
+<Base
+  titolo="Opere"
+  descrizione={`Le opere di Marco Adamo, tele dipinte calciando il pallone e sculture: ${tutteLeOpere.length} opere in ${serie.length} serie, con anno, tecnica, misure e galleria.`}
+  tema="chiaro"
+  pagina={{ "@type": "CollectionPage" }}
+>
+  <header class="intestazione">
+    <h1 class="rivela">Opere</h1>
+    <p class="intro spostato rivela">Tele colpite col pallone e sculture, divise per serie.</p>
+  </header>
+
+  <nav class="serie" aria-label="Serie">
+    <ol>
+      {
+        serie.map((s, i) => {
+          const prima = s.opere[0];
+          const [w, h] = formato(prima);
+          return (
+            <li class="rivela">
+              <a class="serie_voce" href={`/opere/${s.slug}/`} data-tema-link="chiaro">
+                <span class="serie_numero etichetta">{String(i + 1).padStart(2, "0")}</span>
+                <span class="serie_nome h2 doppio" data-testo={s.nome}>{s.nome}</span>
+                <span class="serie_conta">{s.opere.length} opere</span>
+                <span class="serie_anteprima" aria-hidden="true" style={`aspect-ratio: ${w} / ${h}`}>
+                  {prima.foto ? <img src={prima.foto.replace(".webp", "-700.webp")} alt="" loading="lazy" /> : <span class="segnaposto"><em>{prima.titolo}</em></span>}
+                </span>
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </nav>
+
+  <section class="tutte">
+    <h2 class="h3 rivela">Tutte le opere</h2>
+    <Griglia opere={tutteLeOpere} />
+  </section>
+
+  <Guida sopra="Continua con" href="/performance/" testo="Performance" tema="scuro" />
+</Base>
+
+<style>
+  .serie { margin-bottom: 180px; border-top: 1px solid var(--riga); }
+  .serie li { border-bottom: 1px solid var(--riga); }
+  .serie_voce { position: relative; display: grid; grid-template-columns: var(--passo) 1fr auto; align-items: baseline; gap: 0 20px; padding: 26px 0; }
+  .serie_nome { margin: 0; line-height: 1.1; transition: translate 0.3s ease; }
+  .serie_voce:hover .serie_nome { translate: 15px 0; }
+  .serie_conta { color: var(--secondario); font-size: 15px; }
+  /* Al passaggio un'opera della serie si scopre da sinistra, a destra della voce */
+  .serie_anteprima {
+    position: absolute; z-index: 2; right: 18%; top: 50%; width: 220px; translate: 0 -50%;
+    overflow: hidden; pointer-events: none; clip-path: inset(0 100% 0 0); transition: clip-path 0.4s ease;
+  }
+  .serie_anteprima > * { width: 100%; height: 100%; object-fit: cover; }
+  .serie_voce:hover .serie_anteprima { clip-path: inset(0); transition-duration: 0.5s; }
+  @media (hover: none), (max-width: 980px) { .serie_anteprima { display: none; } }
+  @media (max-width: 640px) { .serie_voce { grid-template-columns: 1fr auto; } .serie_numero { display: none; } }
+  .tutte h2 { margin-bottom: 60px; }
+</style>

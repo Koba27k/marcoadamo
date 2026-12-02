@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro";
+import Guida from "../../components/Guida.astro";
+import { performance, type Performance } from "../../data/archivio";
+import { periodo } from "../../scripts/date";
+import { assoluto, persona, luogo } from "../../data/seo";
+
+export function getStaticPaths() {
+  const elenco = [...performance].sort((a, b) => b.data.localeCompare(a.data));
+  return elenco.map((p, i) => ({ params: { slug: p.slug }, props: { p, prec: elenco[i + 1], succ: elenco[i - 1] } }));
+}
+const { p, prec, succ } = Astro.props as { p: Performance; prec?: Performance; succ?: Performance };
+const url = `/performance/${p.slug}/`;
+const evento = {
+  "@type": "Event",
+  "@id": assoluto(`${url}#evento`),
+  name: p.titolo,
+  description: `${p.descrittore}. ${p.testo}`,
+  url: assoluto(url),
+  startDate: p.data,
+  ...(p.fine && { endDate: p.fine }),
+  eventStatus: "https://schema.org/EventScheduled",
+  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+  location: luogo(p.luogo, p.luogo.split(", ").at(-1)),
+  performer: persona,
+};
+---
+
+<Base
+  titolo={p.titolo}
+  descrizione={`${p.descrittore}, ${periodo(p.data, p.fine)}. ${p.testo.split(". ")[0].replace(/\.$/, "")}.`}
+  tema="scuro"
+  classe="senza-linee"
+  pagina={{ mainEntity: { "@id": evento["@id"] } }}
+  schema={[evento]}
+  briciole={[["Performance", "/performance/"], [p.titolo, url]]}
+>
+  <header class="intestazione">
+    <a class="etichetta rivela" href="/performance/" data-tema-link="scuro">Performance</a>
+    <h1 class="rivela"><em>{p.titolo}</em></h1>
+    <p class="intro spostato rivela">{p.descrittore} · {periodo(p.data, p.fine)}</p>
+  </header>
+
+  <div class="video rivela">
+    <div class="segnaposto"><span class="etichetta">Video in arrivo</span></div>
+  </div>
+
+  <div class="corpo spread">
+    <p class="testo-grande spread_colonna rivela">{p.testo}</p>
+    <dl class="parametri spread_colonna rivela">
+      <dt>Luogo</dt><dd>{p.luogo}</dd>
+      <dt>Data</dt><dd>{periodo(p.data, p.fine)}</dd>
+      {p.conChi && <><dt>Con</dt><dd>{p.conChi}</dd></>}
+    </dl>
+  </div>
+
+  <nav class="vicini" aria-label="Altre performance">
+    {prec && <a href={`/performance/${prec.slug}/`} data-tema-link="scuro"><span class="etichetta">Precedente</span><span class="doppio corsivo" data-testo={prec.titolo}>{prec.titolo}</span></a>}
+    {succ && <a class="vicini_succ" href={`/performance/${succ.slug}/`} data-tema-link="scuro"><span class="etichetta">Successiva</span><span class="doppio corsivo" data-testo={succ.titolo}>{succ.titolo}</span></a>}
+  </nav>
+
+  <Guida sopra="Continua con" href="/mostre/" testo="Mostre" tema="chiaro" />
+</Base>
+
+<style>
+  .video { aspect-ratio: 16 / 9; margin-bottom: 100px; }
+  .corpo .parametri { margin-left: 0; }
+  .vicini { display: flex; justify-content: space-between; gap: 40px; margin-top: 130px; padding: 40px 0; border-block: 1px solid var(--riga); }
+  .vicini a { display: flex; flex-direction: column; gap: 10px; font-size: 30px; line-height: 1.2; }
+  .vicini_succ { margin-left: auto; align-items: flex-end; text-align: right; }
+</style>

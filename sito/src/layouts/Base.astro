@@ -1,0 +1,144 @@
+---
+import "@fontsource-variable/inter";
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import Loader from "../components/Loader.astro";
+import { MENU, NOME, DESCRIZIONE, EMAIL, type Tema } from "../data/sito";
+import { INSTAGRAM } from "../data/archivio";
+import { assoluto, nodoPersona, nodoSito, ID_SITO, persona } from "../data/seo";
+
+interface Props {
+  titolo?: string;
+  descrizione?: string;
+  tema?: Tema;
+  classe?: string;
+  immagine?: string; // anteprima per i social, percorso in public/
+  pagina?: Record<string, unknown>; // campi del nodo WebPage: "@type" (ProfilePage, CollectionPage…), mainEntity…
+  schema?: Record<string, unknown>[]; // altri nodi JSON-LD della pagina
+  briciole?: [string, string][]; // [nome, percorso] dopo la home, per BreadcrumbList
+}
+const { titolo, descrizione = DESCRIZIONE, tema = "chiaro", classe, immagine = "/og/marco-adamo.jpg", pagina, schema = [], briciole } = Astro.props;
+const titoloPagina = titolo ? `${titolo} / ${NOME}` : `${NOME} / Football Action Painter`;
+const canonico = assoluto(Astro.url.pathname);
+const anteprima = assoluto(immagine);
+const grafo = {
+  "@context": "https://schema.org",
+  "@graph": [
+    nodoSito,
+    nodoPersona,
+    {
+      "@type": "WebPage",
+      "@id": `${canonico}#pagina`,
+      url: canonico,
+      name: titoloPagina,
+      description: descrizione,
+      inLanguage: "it-IT",
+      isPartOf: { "@id": ID_SITO },
+      about: persona,
+      primaryImageOfPage: anteprima,
+      ...(briciole && { breadcrumb: { "@id": `${canonico}#briciole` } }),
+      ...pagina,
+    },
+    ...(briciole
+      ? [{
+          "@type": "BreadcrumbList",
+          "@id": `${canonico}#briciole`,
+          itemListElement: [[NOME, "/"], ...briciole].map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: assoluto(href) })),
+        }]
+      : []),
+    ...schema,
+  ],
+};
+const qui = Astro.url.pathname;
+const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(href));
+---
+
+<!doctype html>
+<html lang="it" data-tema={tema}>
+  <head>
+    <meta charset="utf-8" />
+    <!-- il campo sfocato fa da fondo a caricamento e tenda: deve esserci prima del primo fotogramma -->
+    <link rel="preload" href="/sfondo/erba.webp" as="image" type="image/webp" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titoloPagina}</title>
+    <meta name="description" content={descrizione} />
+    <link rel="canonical" href={canonico} />
+    <meta property="og:site_name" content={NOME} />
+    <meta property="og:locale" content="it_IT" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonico} />
+    <meta property="og:title" content={titoloPagina} />
+    <meta property="og:description" content={descrizione} />
+    <meta property="og:image" content={anteprima} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(grafo).replace(/</g, "\\u003c")} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      // Prima del primo disegno: il logo si anima una volta per sessione (mai con le animazioni ridotte),
+      // e se si arriva da un cambio pagina la tenda copre già lo schermo.
+      var h = document.documentElement;
+      h.classList.add("js");
+      try {
+        if (sessionStorage.getItem("ma-logo") || matchMedia("(prefers-reduced-motion: reduce)").matches) h.dataset.logo = "visto";
+        if (sessionStorage.getItem("ma-tenda")) h.classList.add("coperto");
+        sessionStorage.removeItem("ma-tenda");
+      } catch (e) {
+        h.dataset.logo = "visto";
+      }
+    </script>
+  </head>
+  <body class={classe}>
+    <Loader />
+    <div class="tenda" aria-hidden="true"></div>
+    <div class="linee" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+    <header class="testata">
+      <button class="testata_menu" type="button" aria-expanded="false" aria-controls="menu" data-apri-menu>
+        <span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="croce" aria-hidden="true"><i></i><i></i></span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+      <a href="/" class="testata_logo" data-tema-link="scuro" aria-label={`${NOME}, home`}>
+        <Logo class="testata_logo-svg" titolo={NOME} data-logo-header />
+      </a>
+    </header>
+
+    <div class="menu" id="menu" data-menu hidden>
+      <div class="menu_interno">
+        <nav class="menu_voci" aria-label="Principale">
+          {MENU.map((m) => (
+            <a href={m.href} class:list={["menu_voce", { attiva: attiva(m.href) }]} data-tema-link={m.tema} aria-current={attiva(m.href) ? "page" : undefined}>
+              <span class="doppio" data-testo={m.voce}>{m.voce}</span>
+            </a>
+          ))}
+        </nav>
+        <div class="menu_info">
+          <p class="h4">{NOME}</p>
+          <p class="testo-piccolo menu_dichiarazione">{DESCRIZIONE}</p>
+          <ul class="menu_contatti testo-piccolo">
+            {EMAIL && <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>}
+            <li><a href={INSTAGRAM} rel="noopener" target="_blank">Instagram</a></li>
+            <li><a href="/contatti/" data-tema-link="chiaro">Gallerie</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <main class="pagina">
+      <slot />
+    </main>
+
+    <footer class="piede">
+      <span>© {new Date().getFullYear()} {NOME}</span>
+      <span class="piede_link">
+        <a href={INSTAGRAM} rel="noopener" target="_blank">Instagram</a>
+        <a href="/contatti/" data-tema-link="chiaro">Gallerie e contatti</a>
+      </span>
+    </footer>
+
+    <script>
+      import "../scripts/navigazione";
+    </script>
+  </body>
+</html>

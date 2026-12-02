@@ -1,0 +1,174 @@
+---
+// Animazione d'apertura "Genesi": stessa sequenza del video Remotion, disegnata dal vivo in SVG.
+// Parte solo alla prima pagina aperta nella sessione; si salta con un clic o un tasto.
+import { CERCHIO, SPIGOLI, LETTERE, VIEWBOX } from "../logo/geometria";
+---
+
+<div class="caricamento" data-caricamento aria-hidden="true">
+  <div class="caricamento_fondo" data-fondo></div>
+  <svg class="caricamento_logo" viewBox={VIEWBOX} fill="none" stroke="currentColor" stroke-linecap="round">
+    <defs>
+      {LETTERE.map((l) => (
+        <clipPath id={`caricamento-${l.id}`}>
+          <path d={l.contorni.join("")} clip-rule="evenodd" />
+        </clipPath>
+      ))}
+    </defs>
+    <path data-cerchio d={CERCHIO} pathLength="1" stroke-width="10" stroke-dasharray="0 1" visibility="hidden" />
+    {SPIGOLI.flatMap(() => [0, 1]).map(() => <line data-tratto stroke-width="8" visibility="hidden" />)}
+    {LETTERE.map((l) => (
+      <g data-lettera>
+        <path data-contorno d={l.contorni[0]} stroke-width="6" visibility="hidden" />
+        <path data-gonfia d={l.contorni[0]} clip-path={`url(#caricamento-${l.id})`} stroke-width="0" />
+        <path data-pieno d={l.contorni.join("")} fill="currentColor" stroke="none" fill-rule="evenodd" visibility="hidden" />
+      </g>
+    ))}
+  </svg>
+</div>
+<noscript><style>.caricamento { display: none; }</style></noscript>
+
+<style>
+  .caricamento {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    place-items: center;
+    color: var(--bianco);
+    cursor: default;
+  }
+  /* il campo sfocato, lo stesso della tenda e della home; un'ombra al centro stacca il logo bianco dalla linea del campo */
+  .caricamento_fondo {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(10, 20, 5, 0.45), transparent min(40vmin, 420px)), var(--erba-velata);
+  }
+  :global(html[data-logo="visto"]) .caricamento {
+    display: none;
+  }
+  .caricamento_logo {
+    position: relative;
+    width: min(58vmin, 560px);
+    height: auto;
+    overflow: visible;
+  }
+</style>
+
+<script>
+  import { bezier } from "../scripts/bezier";
+  import { SPIGOLI, spigolo, D_MAX, D_ASSE, P, lerp, ASSE } from "../logo/geometria";
+
+  const box = document.querySelector<HTMLElement>("[data-caricamento]");
+  if (box && document.documentElement.dataset.logo !== "visto") avvia(box);
+
+  function avvia(box: HTMLElement) {
+    const svg = box.querySelector("svg")!;
+    const cerchio = box.querySelector<SVGPathElement>("[data-cerchio]")!;
+    const tratti = [...box.querySelectorAll<SVGLineElement>("[data-tratto]")];
+    const lettere = [...box.querySelectorAll<SVGGElement>("[data-lettera]")].map((g) => {
+      const contorno = g.querySelector<SVGPathElement>("[data-contorno]")!;
+      const L = contorno.getTotalLength();
+      // Il contorno parte dal punto sulla verticale dell'asse più vicino (per la M la V, per la A l'apice).
+      const scarto = (s: number) => {
+        const p = contorno.getPointAtLength(s);
+        return 20 * Math.abs(p.x - ASSE[0]) + Math.abs(p.y - ASSE[1]);
+      };
+      let s0 = 0;
+      for (let k = 1; k < 1500; k++) if (scarto((k / 1500) * L) < scarto(s0)) s0 = (k / 1500) * L;
+      return { contorno, gonfia: g.querySelector<SVGPathElement>("[data-gonfia]")!, pieno: g.querySelector<SVGPathElement>("[data-pieno]")!, L, s0 };
+    });
+
+    // Tempi in secondi, come nel video.
+    const CERCHIO_T = [0.3, 1.55], RETICOLO_T = [1.45, 3.35], CONTORNO = 1.2, RIEMPIMENTO = 0.5;
+    const eCerchio = bezier(0.45, 0, 0.25, 1), eReticolo = bezier(0.4, 0, 0.3, 1);
+    const eContorno = bezier(0.35, 0, 0.25, 1), eRiempimento = bezier(0.5, 0, 0.3, 1);
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 40; i++) {
+      const mid = (lo + hi) / 2;
+      if (D_MAX * eReticolo(mid) < D_ASSE) lo = mid; else hi = mid;
+    }
+    const T_CONTORNO = RETICOLO_T[0] + lo * (RETICOLO_T[1] - RETICOLO_T[0]);
+    const T_FINE = T_CONTORNO + CONTORNO + RIEMPIMENTO + 0.35;
+    const fase = (t: number, da: number, durata: number, e: (x: number) => number) =>
+      e(Math.min(1, Math.max(0, (t - da) / durata)));
+    const mostra = (n: Element, si: boolean) => n.setAttribute("visibility", si ? "visible" : "hidden");
+
+    const disegna = (t: number) => {
+      const c = fase(t, CERCHIO_T[0], CERCHIO_T[1] - CERCHIO_T[0], eCerchio);
+      mostra(cerchio, c > 0);
+      cerchio.setAttribute("stroke-dasharray", `${c} 1`);
+
+      const budget = D_MAX * fase(t, RETICOLO_T[0], RETICOLO_T[1] - RETICOLO_T[0], eReticolo);
+      SPIGOLI.forEach((s, i) => {
+        const { daA, daB } = spigolo(s, budget);
+        const A = P[s.a], B = P[s.b];
+        [[A, B, daA], [B, A, daB]].forEach(([da, a, l], j) => {
+          const linea = tratti[2 * i + j], fine = lerp(da as [number, number], a as [number, number], (l as number) / s.len);
+          mostra(linea, (l as number) > 0);
+          linea.setAttribute("x1", `${(da as number[])[0]}`);
+          linea.setAttribute("y1", `${(da as number[])[1]}`);
+          linea.setAttribute("x2", `${fine[0]}`);
+          linea.setAttribute("y2", `${fine[1]}`);
+        });
+      });
+
+      const k = fase(t, T_CONTORNO, CONTORNO, eContorno);
+      const r = fase(t, T_CONTORNO + CONTORNO, RIEMPIMENTO, eRiempimento);
+      for (const l of lettere) {
+        const h = (l.L / 2) * k;
+        mostra(l.contorno, h > 0 && r < 1);
+        l.contorno.setAttribute("stroke-dasharray", `${2 * h} ${l.L - 2 * h}`);
+        l.contorno.setAttribute("stroke-dashoffset", `${h - l.s0}`);
+        l.contorno.setAttribute("stroke-width", `${6 * (1 - r)}`);
+        l.gonfia.setAttribute("stroke-width", r > 0 && r < 1 ? `${80 * r}` : "0");
+        mostra(l.pieno, r >= 1);
+      }
+    };
+
+    let inizio = performance.now(), finito = false;
+    const salta = () => (inizio = performance.now() - T_FINE * 1000);
+    addEventListener("pointerdown", salta, { once: true });
+    addEventListener("keydown", salta, { once: true });
+
+    const passo = (ora: number) => {
+      const t = (ora - inizio) / 1000;
+      disegna(Math.min(t, T_FINE));
+      if (t < T_FINE) requestAnimationFrame(passo);
+      else if (!finito) (finito = true), esci(box, svg, cerchio);
+    };
+    requestAnimationFrame(passo);
+  }
+
+  // Il logo si rimpicciolisce e vola nell'header, mentre il fondo si apre sulla pagina.
+  function esci(box: HTMLElement, svg: SVGSVGElement, cerchio: SVGPathElement) {
+    const meta = document.querySelector<SVGElement>("[data-logo-header]");
+    const dest = meta?.querySelector("[data-cerchio]")?.getBoundingClientRect();
+    const da = cerchio.getBoundingClientRect(), s = svg.getBoundingClientRect();
+    const durata = 1100, curva = "cubic-bezier(0.65, 0, 0.35, 1)";
+    if (meta && dest && dest.width > 0) {
+      meta.style.visibility = "hidden";
+      svg.style.transformOrigin = `${da.left + da.width / 2 - s.left}px ${da.top + da.height / 2 - s.top}px`;
+      svg.animate(
+        [
+          { transform: "none", color: getComputedStyle(box).color },
+          {
+            transform: `translate(${dest.left + dest.width / 2 - (da.left + da.width / 2)}px, ${dest.top + dest.height / 2 - (da.top + da.height / 2)}px) scale(${dest.width / da.width})`,
+            color: getComputedStyle(meta).color,
+          },
+        ],
+        { duration: durata, easing: curva, fill: "forwards" },
+      );
+    }
+    box.querySelector<HTMLElement>("[data-fondo]")!.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: durata * 0.7,
+      delay: durata * 0.3,
+      easing: "linear",
+      fill: "forwards",
+    }).finished.then(() => {
+      if (meta) meta.style.visibility = "";
+      document.documentElement.dataset.logo = "visto";
+      try { sessionStorage.setItem("ma-logo", "visto"); } catch {}
+      dispatchEvent(new Event("ma:logo-fine"));
+    });
+  }
+</script>

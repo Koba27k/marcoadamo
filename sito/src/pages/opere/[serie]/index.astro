@@ -1,0 +1,30 @@
+---
+import Base from "../../../layouts/Base.astro";
+import Guida from "../../../components/Guida.astro";
+import Griglia from "../../../components/Griglia.astro";
+import { serie, tutteLeOpere, type Serie } from "../../../data/opere";
+
+export function getStaticPaths() {
+  return serie.map((s, i) => ({ params: { serie: s.slug }, props: { s, dopo: serie[(i + 1) % serie.length] } }));
+}
+const { s, dopo } = Astro.props as { s: Serie; dopo: Serie };
+const opere = tutteLeOpere.filter((o) => o.serie.slug === s.slug);
+---
+
+<Base
+  titolo={s.nome}
+  descrizione={`${s.nome}, serie di Marco Adamo: ${opere.length} opere${s.anni ? `, ${s.anni}` : ""}. ${s.testo ?? "Anno, tecnica, misure e galleria di ogni opera."}`}
+  tema="chiaro"
+  pagina={{ "@type": "CollectionPage" }}
+  briciole={[["Opere", "/opere/"], [s.nome, `/opere/${s.slug}/`]]}
+>
+  <header class="intestazione">
+    <a class="etichetta rivela" href="/opere/" data-tema-link="chiaro">Opere</a>
+    <h1 class="rivela">{s.nome}</h1>
+    <p class="intro spostato rivela">{s.testo ?? [s.anni, `${opere.length} opere`].filter(Boolean).join(" · ")}</p>
+  </header>
+
+  <Griglia opere={opere} />
+
+  <Guida sopra="Serie successiva" href={`/opere/${dopo.slug}/`} testo={dopo.nome} tema="chiaro" />
+</Base>

@@ -1,0 +1,106 @@
+---
+import Base from "../layouts/Base.astro";
+import Guida from "../components/Guida.astro";
+import { articoli, LOGHI } from "../data/stampa";
+import { data, anno } from "../scripts/date";
+import { persona } from "../data/seo";
+
+const pubblici = articoli.filter((a) => !a.verificare).sort((a, b) => b.data.localeCompare(a.data));
+const anni = [...new Set(pubblici.map((a) => anno(a.data)))];
+// Ogni logo porta all'articolo più recente della sua testata. La larghezza cresce con la radice del formato:
+// a parità di area i loghi lunghi e stretti pesano quanto quelli compatti.
+const testate = LOGHI.map((l) => {
+  const articolo = pubblici.find((a) => a.testata === l.testata);
+  if (!articolo) throw new Error(`Nessun articolo pubblico per ${l.testata}`);
+  const [w, h] = l.formato;
+  return { ...l, articolo, larghezza: Math.round(Math.sqrt(3600 * (w / h))), proporzione: `${w} / ${h}` };
+});
+// La rassegna come dati strutturati: articoli di terzi su Marco (about), con testata e data.
+const rassegna = {
+  "@type": "ItemList",
+  itemListElement: pubblici.map((a, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    item: {
+      "@type": "Article",
+      headline: a.titolo,
+      url: a.url,
+      datePublished: a.data,
+      publisher: { "@type": "Organization", name: a.testata },
+      ...(a.autore && a.autore !== "Redazione" && { author: { "@type": "Person", name: a.autore } }),
+      about: persona,
+    },
+  })),
+};
+---
+
+<Base
+  titolo="Stampa"
+  descrizione={`Rassegna stampa su Marco Adamo: ${pubblici.length} articoli di ${LOGHI.slice(0, 4).map((l) => l.testata).join(", ")} e altre testate, dal più recente.`}
+  tema="chiaro"
+  pagina={{ "@type": "CollectionPage", mainEntity: rassegna }}
+>
+  <header class="intestazione">
+    <h1 class="titolo-pagina rivela">Stampa</h1>
+    <p class="intro spostato rivela">Articoli, recensioni e servizi su Marco Adamo, dal più recente. Ogni voce porta all'originale o alla rassegna della galleria.</p>
+  </header>
+
+  <ul class="testate rivela" aria-label="Testate">
+    {testate.map((t) => (
+      <li>
+        <a href={t.articolo.url} rel="noopener" target="_blank" title={t.articolo.titolo}>
+          <span class="testate_logo" aria-hidden="true" style={`--logo: url(/stampa/${t.logo}.webp); --larghezza: ${t.larghezza}; aspect-ratio: ${t.proporzione}`}></span>
+          <span class="visually-hidden">{t.testata}: {t.articolo.titolo}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {anni.map((a) => (
+    <section class="annata">
+      <h2 class="annata_anno rivela">{a}</h2>
+      <ol class="articoli">
+        {pubblici.filter((x) => anno(x.data) === a).map((x) => (
+          <li class="articolo rivela">
+            <a href={x.url} rel="noopener" target="_blank">
+              <span class="articolo_meta etichetta"><span>{x.testata}</span><span>{data(x.data)}</span></span>
+              <span class="articolo_titolo h4">{x.titolo}</span>
+              {x.autore && <span class="articolo_autore didascalia">{x.autore}</span>}
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
+  <Guida sopra="Continua con" href="/pubblicazioni/" testo="Pubblicazioni" tema="chiaro" />
+</Base>
+
+<style>
+  /* Le testate: loghi in sagoma, nel colore del testo secondario; al passaggio prendono l'inchiostro */
+  .testate { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 0 130px; border-top: 1px solid var(--riga); --scala: 1; }
+  .testate li { border-bottom: 1px solid var(--riga); }
+  .testate li:not(:nth-child(5n)) { border-right: 1px solid var(--riga); }
+  .testate a { display: grid; place-items: center; height: 140px; padding: 0 28px; color: var(--secondario); transition: color 0.3s; }
+  .testate a:hover, .testate a:focus-visible { color: var(--inchiostro); }
+  .testate_logo {
+    display: block; width: min(calc(var(--larghezza) * var(--scala) * 1px), 100%);
+    background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat;
+  }
+  .annata { display: grid; grid-template-columns: 1fr 3fr; gap: 0 60px; padding: 60px 0; border-top: 1px solid var(--riga); }
+  .annata_anno { margin: 0; font-size: 44px; line-height: 1; align-self: start; position: sticky; top: 120px; }
+  .articolo + .articolo { border-top: 1px solid var(--riga); }
+  .articolo a { display: block; padding: 30px 0; }
+  .articolo:first-child a { padding-top: 0; }
+  .articolo_meta { display: flex; gap: 20px; }
+  .articolo_titolo { display: block; margin: 10px 0 12px; transition: translate 0.3s ease; }
+  .articolo a:hover .articolo_titolo { translate: 15px 0; }
+  @media (max-width: 980px) {
+    .testate { grid-template-columns: repeat(2, 1fr); margin-bottom: 80px; --scala: 0.8; }
+    .testate li:not(:nth-child(5n)) { border-right: 0; }
+    .testate li:nth-child(odd) { border-right: 1px solid var(--riga); }
+    .testate a { height: 100px; padding: 0 18px; }
+    .annata { grid-template-columns: 1fr; gap: 30px; }
+    .annata_anno { font-size: 32px; }
+  }
+</style>

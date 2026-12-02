@@ -1,0 +1,50 @@
+---
+import Base from "../layouts/Base.astro";
+import { gallerie, INSTAGRAM } from "../data/archivio";
+import { EMAIL } from "../data/sito";
+import { elencoGallerie } from "../data/seo";
+---
+
+<Base
+  titolo="Gallerie e contatti"
+  descrizione={`Contatti di Marco Adamo: le gallerie che lo rappresentano, ${elencoGallerie}, e lo studio a Roma, Trastevere.`}
+  tema="chiaro"
+  pagina={{ "@type": "ContactPage" }}
+>
+  <header class="intestazione">
+    <h1 class="titolo-pagina rivela">Contatti</h1>
+  </header>
+
+  <div class="spread">
+    <section class="spread_colonna rivela">
+      <h2 class="h4">Gallerie</h2>
+      <p class="intro">Per opere disponibili, prestiti e mostre, scrivete alla galleria più vicina.</p>
+      <ul class="gallerie">
+        {gallerie.map((g) => (
+          <li class="galleria">
+            <a href={g.url} rel="noopener" target="_blank" class="galleria_nome h3">{g.nome}</a>
+            <span class="didascalia">{g.citta}{g.indirizzo && `, ${g.indirizzo}`}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <section class="spread_colonna spread_colonna--basso rivela">
+      <h2 class="h4">Studio</h2>
+      <p class="intro">Roma, Trastevere. Per stampa, collaborazioni e visite allo studio:</p>
+      <ul class="contatti testo">
+        {EMAIL && <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>}
+        <li><a href={INSTAGRAM} rel="noopener" target="_blank">Instagram @marcoadamoart</a></li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .gallerie { margin-top: 40px; }
+  .galleria { padding: 30px 0; border-top: 1px solid var(--riga); }
+  .galleria_nome { display: block; margin: 0 0 12px; transition: translate 0.3s ease; }
+  .galleria_nome:hover { translate: 15px 0; }
+  .contatti { margin-top: 40px; font-size: 20px; display: flex; flex-direction: column; gap: 14px; }
+  .contatti a { border-bottom: 1px solid var(--riga); transition: border-color 0.3s; }
+  .contatti a:hover { border-color: currentColor; }
+</style>

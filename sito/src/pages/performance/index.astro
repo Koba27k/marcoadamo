@@ -1,0 +1,68 @@
+---
+import Base from "../../layouts/Base.astro";
+import Guida from "../../components/Guida.astro";
+import { performance } from "../../data/archivio";
+import { periodo } from "../../scripts/date";
+
+// shortcut: "In programma" si calcola alla build; per aggiornarlo basta ripubblicare il sito.
+const oggi = new Date().toISOString().slice(0, 10);
+const elenco = [...performance].sort((a, b) => b.data.localeCompare(a.data));
+---
+
+<Base
+  titolo="Performance"
+  descrizione="Le performance di Marco Adamo, che dipinge dal vivo calciando il pallone contro la tela: dallo Stadio Dall'Ara di Bologna alla Viareggio Cup, fino a Caivano."
+  tema="scuro"
+  classe="senza-linee"
+  pagina={{ "@type": "CollectionPage" }}
+>
+  <header class="intestazione">
+    <h1 class="rivela">Performance</h1>
+    <p class="intro spostato rivela">Il gesto dal vivo, davanti al pubblico. Dalla più recente.</p>
+  </header>
+
+  <ol class="righe">
+    {
+      elenco.map((p, i) => (
+        <li class:list={["riga rivela", { "riga--destra": i % 2 }]}>
+          <a class="riga_link" href={`/performance/${p.slug}/`} data-tema-link="scuro">
+            <span class="riga_immagine">
+              <span class="segnaposto">
+                <span class="etichetta">Foto in arrivo</span>
+              </span>
+            </span>
+            <span class="riga_testo">
+              <span class="etichetta">{p.data > oggi ? "In programma · " : ""}{periodo(p.data, p.fine)}</span>
+              <span class="riga_titolo h3"><em>{p.titolo}</em></span>
+              <span class="riga_luogo">{p.descrittore}</span>
+              <span class="riga_leggi doppio" data-testo="Leggi">Leggi</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <Guida sopra="Continua con" href="/mostre/" testo="Mostre" tema="chiaro" />
+</Base>
+
+<style>
+  .righe { display: flex; flex-direction: column; gap: 130px; }
+  .riga_link { display: grid; grid-template-columns: 1.3fr 1fr; gap: 0 8%; align-items: center; }
+  .riga--destra .riga_link { grid-template-columns: 1fr 1.3fr; }
+  .riga--destra .riga_immagine { order: 2; }
+  .riga_immagine { display: block; aspect-ratio: 3 / 2; overflow: hidden; }
+  .riga_immagine > * { transition: transform 1s cubic-bezier(0.22, 0.61, 0.36, 1); }
+  .riga_link:hover .riga_immagine > * { transform: scale(1.03); }
+  .riga_testo { display: flex; flex-direction: column; align-items: flex-start; }
+  .riga_titolo { display: block; margin: 14px 0 10px; }
+  .riga_luogo { color: var(--secondario); margin-bottom: 30px; }
+  .riga_leggi { font-size: 14px; }
+  .riga_link:hover .riga_leggi::after { clip-path: inset(0); }
+  @media (max-width: 980px) {
+    .righe { gap: 80px; }
+    .riga_link, .riga--destra .riga_link { grid-template-columns: 1fr; }
+    .riga--destra .riga_immagine { order: 0; }
+    .riga_testo { padding-top: 30px; }
+  }
+</style>

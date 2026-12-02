@@ -1,0 +1,57 @@
+---
+import Base from "../layouts/Base.astro";
+import Guida from "../components/Guida.astro";
+import { pubblicazioni } from "../data/archivio";
+import { persona } from "../data/seo";
+
+const cataloghi = pubblicazioni.map((p) => ({
+  "@type": "Book",
+  name: p.titolo,
+  publisher: { "@type": "Organization", name: p.editore },
+  datePublished: String(p.anno),
+  numberOfPages: p.pagine,
+  inLanguage: "it",
+  ...(p.isbn && { isbn: p.isbn }),
+  about: persona,
+}));
+---
+
+<Base
+  titolo="Pubblicazioni"
+  descrizione={`I cataloghi delle mostre personali di Marco Adamo: ${pubblicazioni.map((p) => `${p.titolo} (${p.anno})`).join(", ")}, con editore, pagine e ISBN.`}
+  tema="chiaro"
+  pagina={{ "@type": "CollectionPage" }}
+  schema={cataloghi}
+>
+  <header class="intestazione">
+    <h1 class="titolo-pagina rivela">Pubblicazioni</h1>
+    <p class="intro spostato rivela">I cataloghi delle mostre personali.</p>
+  </header>
+
+  <ul class="cataloghi">
+    {pubblicazioni.map((p) => (
+      <li class="catalogo rivela">
+        <div class="catalogo_copertina segnaposto" role="img" aria-label={`Copertina di ${p.titolo}, foto in arrivo`}></div>
+        <h2 class="catalogo_titolo h3"><em>{p.titolo}</em></h2>
+        <dl class="parametri">
+          <dt>Editore</dt><dd>{p.editore}</dd>
+          <dt>Anno</dt><dd>{p.anno}</dd>
+          <dt>Pagine</dt><dd>{p.pagine}</dd>
+          {p.stampa && <><dt>Stampa</dt><dd>{p.stampa}</dd></>}
+          {p.isbn && <><dt>ISBN</dt><dd>{p.isbn}</dd></>}
+        </dl>
+      </li>
+    ))}
+  </ul>
+
+  <Guida sopra="Continua con" href="/contatti/" testo="Gallerie e contatti" tema="chiaro" />
+</Base>
+
+<style>
+  .cataloghi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 100px 6%; }
+  .catalogo_copertina { height: auto; aspect-ratio: 3 / 4; margin-bottom: 30px; }
+  .catalogo_titolo { margin: 0 0 24px; }
+  .catalogo .parametri { margin-left: 0; }
+  @media (max-width: 1100px) { .cataloghi { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .cataloghi { grid-template-columns: 1fr; gap: 80px; } }
+</style>

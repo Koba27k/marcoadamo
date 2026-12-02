@@ -1,0 +1,160 @@
+---
+// Studio: righe a zig-zag testo / immagine come l'About di RZ, poi la cronologia.
+// I testi sono di servizio, costruiti sui fatti raccolti (CONCEPT.md): da sostituire con la bio di Marco.
+import Base from "../layouts/Base.astro";
+import Guida from "../components/Guida.astro";
+import { mostre, performance, gallerie } from "../data/archivio";
+import { LOGHI } from "../data/stampa";
+import { CHI_E, persona, elenco, elencoGallerie } from "../data/seo";
+import { anno } from "../scripts/date";
+
+// Foto pubblicate da galleria e stampa (scaricate il 2 dicembre 2026): uso provvisorio, da sostituire con quelle dello studio.
+// fuoco = object-position, per tenere Marco nell'inquadratura verticale.
+const capitoli = [
+  { titolo: "Il gesto", foto: "/studio/il-gesto.webp", alt: "Marco Adamo nello studio con il pallone in mano, davanti alla tela", credito: "Gazzetta di Napoli", fuoco: "78% 50%", testo: "Marco Adamo dipinge con il pallone. Lo intinge nel colore e lo calcia contro la tela: ogni impatto lascia una traccia, e il quadro è la somma delle tracce." },
+  { titolo: "Il campo", foto: "/studio/il-campo.webp", alt: "Marco Adamo con il pallone sul campo dello Stadio Dall'Ara, accanto ai giocatori del Bologna e alla tela", credito: "exibart", fuoco: "18% 50%", testo: "Nato a Gallipoli nel 1990 e cresciuto ad Alliste, gioca in Serie D dal 2010. Nel 2015 lascia il calcio e si trasferisce a Roma. Nel 2018 dipinge la prima Pallonata su tela." },
+  { titolo: "Lo studio", foto: "/studio/lo-studio.webp", alt: "Tre opere di Marco Adamo allestite alla Galleria d'Arte Contini", credito: "Galleria d'Arte Contini", fuoco: "30% 50%", testo: `Vive e lavora a Roma, a Trastevere. Lo rappresentano ${elencoGallerie}.` },
+];
+
+// Fino al 2018 a mano; dal 2024 la cronologia si legge dall'archivio di mostre e performance.
+const inizio = [
+  { anno: "1990", voci: ["Nasce a Gallipoli. Cresce ad Alliste"] },
+  { anno: "2010", voci: ["Gioca in Serie D"] },
+  { anno: "2015", voci: ["Lascia il calcio e si trasferisce a Roma"] },
+  { anno: "2018", voci: ["La prima Pallonata su tela"] },
+];
+const eventi = [
+  ...mostre.map((m) => ({ data: m.inizio, testo: `${m.titolo}, ${[m.luogo, m.citta].filter(Boolean).join(", ")}` })),
+  // una performance dentro una mostra (stesso luogo) è già nella voce della mostra
+  ...performance
+    .filter((p) => !mostre.some((m) => m.luogo.startsWith(p.luogo.split(",")[0])))
+    .map((p) => ({ data: p.data, testo: `${p.titolo}, ${p.luogo}` })),
+].sort((a, b) => a.data.localeCompare(b.data));
+const anni = [...new Set(eventi.map((e) => e.data.slice(0, 4)))];
+const cronologia = [...inizio, ...anni.map((a) => ({ anno: a, voci: eventi.filter((e) => e.data.startsWith(a)).map((e) => e.testo) }))];
+
+// Le domande che si fanno su Marco, con risposte brevi e complete: si leggono in pagina e vanno anche nel FAQPage.
+const personali = mostre.filter((m) => m.tipo === "Personale");
+const domande = [
+  { d: "Chi è Marco Adamo?", r: "Un artista italiano nato a Gallipoli nel 1990. Ex calciatore di Serie D, dal 2018 dipinge calciando un pallone contro la tela. Vive e lavora a Roma, a Trastevere." },
+  { d: "Come dipinge Marco Adamo?", r: "Intinge il pallone nel colore e lo calcia contro la tela, in studio o dal vivo durante le performance: ogni impatto lascia un'impronta, e la composizione nasce dalla somma dei tiri. Si definisce Football Action Painter." },
+  { d: "Dove si vedono e si acquistano le sue opere?", r: `Nelle gallerie che lo rappresentano: ${elenco(gallerie.map((g) => `${g.nome} (${g.citta.replace(" · ", " e ")})`))}.` },
+  { d: "Quali sono le sue mostre personali?", r: `${elenco(personali.map((m) => `${m.titolo} (${m.luogo}, ${m.citta}, ${anno(m.inizio)})`))}.` },
+  { d: "Chi ha scritto di lui?", r: `${elenco(LOGHI.map((l) => l.testata))}, tra le altre testate.`, link: "/stampa/" },
+];
+const faq = {
+  "@type": "FAQPage",
+  mainEntity: domande.map((x) => ({ "@type": "Question", name: x.d, acceptedAnswer: { "@type": "Answer", text: x.r } })),
+};
+---
+
+<Base
+  titolo="Biografia e studio"
+  descrizione="Biografia di Marco Adamo: nato a Gallipoli nel 1990, ex calciatore di Serie D, dal 2018 dipinge calciando il pallone contro la tela. Vive e lavora a Roma, a Trastevere."
+  tema="scuro"
+  classe="senza-linee"
+  pagina={{ "@type": "ProfilePage", mainEntity: persona }}
+  schema={[faq]}
+>
+  <header class="intestazione">
+    <h1 class="rivela">Studio</h1>
+    <p class="intro spostato rivela">Roma, Trastevere.</p>
+  </header>
+
+  <section class="bio rivela" aria-labelledby="chi-e">
+    <h2 class="etichetta" id="chi-e">Chi è Marco Adamo</h2>
+    <p class="testo-grande">{CHI_E}</p>
+  </section>
+
+  <div class="capitoli">
+    {
+      capitoli.map((c, i) => (
+        <section class:list={["capitolo", { "capitolo--destra": i % 2 }]}>
+          <figure class="capitolo_figura rivela">
+            <div class="capitolo_immagine">
+              <div class="capitolo_foto" data-parallasse="60">
+                <img src={c.foto} alt={c.alt} loading="lazy" style={`object-position: ${c.fuoco}`} />
+              </div>
+            </div>
+            <figcaption class="capitolo_credito">Foto: {c.credito}</figcaption>
+          </figure>
+          <div class="capitolo_testo rivela">
+            <h2 class="h3">{c.titolo}</h2>
+            <p class="testo-grande">{c.testo}</p>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <section class="cronologia">
+    <h2 class="h3 rivela">Cronologia</h2>
+    <ol>
+      {
+        cronologia.map((c) => (
+          <li class="cronologia_anno rivela">
+            <span class="h4">{c.anno}</span>
+            <ul>
+              {c.voci.map((v) => <li>{v}</li>)}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="domande" aria-labelledby="domande">
+    <h2 class="h3 rivela" id="domande">Domande frequenti</h2>
+    <dl>
+      {
+        domande.map((x) => (
+          <div class="domanda rivela">
+            <dt class="h4">{x.d}</dt>
+            <dd>
+              {x.r}
+              {x.link && <> <a href={x.link} data-tema-link="chiaro">Vai alla rassegna stampa</a></>}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  <Guida sopra="Continua con" href="/stampa/" testo="Stampa" tema="chiaro" />
+</Base>
+
+<style>
+  .capitoli { display: flex; flex-direction: column; gap: 180px; margin-bottom: 180px; }
+  .capitolo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10%; align-items: center; }
+  .capitolo--destra .capitolo_figura { order: 2; }
+  .capitolo_immagine { aspect-ratio: 4 / 5; overflow: hidden; }
+  .capitolo_foto { height: 120%; margin-top: -10%; }
+  .capitolo_foto img { width: 100%; height: 100%; object-fit: cover; }
+  .capitolo_credito { margin-top: 12px; font-size: 12px; color: var(--secondario); }
+  .capitolo_testo { max-width: 34em; }
+  .capitolo_testo h2 { margin-top: 0; }
+  @media (max-width: 980px) {
+    .capitoli { gap: 100px; margin-bottom: 100px; }
+    .capitolo { grid-template-columns: 1fr; gap: 40px; }
+    .capitolo--destra .capitolo_figura { order: 0; }
+  }
+
+  .bio { max-width: 40em; margin: 0 0 160px var(--passo); }
+  .bio .testo-grande { margin: 18px 0 0; }
+  @media (max-width: 980px) { .bio { margin-bottom: 100px; } }
+
+  .domande { margin-top: 160px; }
+  .domande > h2 { margin-bottom: 40px; }
+  .domanda { display: grid; grid-template-columns: 1fr 2fr; gap: 0 60px; padding: 30px 0; border-top: 1px solid var(--riga); }
+  .domanda dt { margin: 0; font-weight: 300; }
+  .domanda dd { margin: 0; padding-top: 4px; line-height: 1.7; max-width: 40em; }
+  .domanda a { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: 640px) { .domanda { grid-template-columns: 1fr; gap: 10px; } }
+
+  .cronologia > h2 { margin-bottom: 40px; }
+  .cronologia_anno { display: grid; grid-template-columns: 1fr 3fr; gap: 0 60px; padding: 30px 0; border-top: 1px solid var(--riga); }
+  .cronologia_anno > .h4 { margin: 0; font-weight: 300; }
+  .cronologia_anno li + li { margin-top: 8px; }
+  .cronologia_anno ul { padding-top: 6px; line-height: 1.5; }
+  @media (max-width: 640px) { .cronologia_anno { grid-template-columns: 1fr; gap: 8px; } }
+</style>

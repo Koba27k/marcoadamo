@@ -1,0 +1,17 @@
+---
+// Logo MA fermo, disegnato dalla stessa geometria dell'animazione. Colore: currentColor.
+import { CERCHIO, P, CUCITURE, LETTERE, RITAGLIO } from "../logo/geometria";
+
+interface Props {
+  class?: string;
+  titolo?: string;
+  [attr: string]: unknown;
+}
+const { class: classe, titolo = "Marco Adamo", ...resto } = Astro.props;
+---
+
+<svg class={classe} viewBox={RITAGLIO} role="img" aria-label={titolo} fill="none" stroke="currentColor" stroke-linecap="round" {...resto}>
+  <path data-cerchio d={CERCHIO} stroke-width="14" />
+  {CUCITURE.map(([a, b]) => <line x1={P[a][0]} y1={P[a][1]} x2={P[b][0]} y2={P[b][1]} stroke-width="12" />)}
+  {LETTERE.map((l) => <path d={l.contorni.join("")} fill="currentColor" stroke="none" fill-rule="evenodd" />)}
+</svg>

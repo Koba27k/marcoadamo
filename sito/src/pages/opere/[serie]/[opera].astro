@@ -1,0 +1,145 @@
+---
+// Scheda dell'opera, come la pagina opera di RZ: immagine a sinistra con lo zoom, a destra titolo e parametri.
+import Base from "../../../layouts/Base.astro";
+import Guida from "../../../components/Guida.astro";
+import Griglia from "../../../components/Griglia.astro";
+import Bottone from "../../../components/Bottone.astro";
+import { tutteLeOpere, formato, urlOpera, type OperaInSerie } from "../../../data/opere";
+import { gallerie } from "../../../data/archivio";
+import { assoluto, persona } from "../../../data/seo";
+
+export function getStaticPaths() {
+  return tutteLeOpere.map((o) => ({ params: { serie: o.serie.slug, opera: o.slug }, props: { o } }));
+}
+const { o } = Astro.props as { o: OperaInSerie };
+const s = o.serie;
+const fratelli = tutteLeOpere.filter((x) => x.serie === s);
+const i = fratelli.findIndex((x) => x.slug === o.slug);
+const prec = fratelli[i - 1];
+const succ = fratelli[i + 1];
+const altre = [...fratelli.slice(i + 1), ...fratelli.slice(0, i)].slice(0, 3);
+const [w, h] = formato(o);
+const galleria = gallerie.find((g) => g.nome === o.galleria);
+const numero = new Intl.NumberFormat("it", { maximumFractionDigits: 1 });
+const misure = o.misure && `${o.misure.join(" × ")} cm`;
+const pollici = o.misure && `${o.misure.map((cm) => numero.format(cm / 2.54)).join(" × ")} in`;
+
+const url = urlOpera(o);
+const cm = (value?: number) => value && { "@type": "QuantitativeValue", value, unitCode: "CMT" };
+const opera = {
+  "@type": "VisualArtwork",
+  "@id": assoluto(`${url}#opera`),
+  name: o.titolo,
+  url: assoluto(url),
+  creator: persona,
+  ...(o.anno && { dateCreated: String(o.anno) }),
+  artform: s.slug === "sculture" ? "Scultura" : "Pittura",
+  ...(o.tecnica && { artMedium: o.tecnica }),
+  ...(o.tecnica?.endsWith("su tela") && { artworkSurface: "Tela" }),
+  ...(o.misure && { height: cm(o.misure[0]), width: cm(o.misure[1]), ...(o.misure[2] && { depth: cm(o.misure[2]) }) }),
+  ...(o.foto && { image: assoluto(o.foto) }),
+  isPartOf: { "@type": "CreativeWorkSeries", name: s.nome, url: assoluto(`/opere/${s.slug}/`) },
+};
+const descrizione = [`${o.titolo}, opera di Marco Adamo della serie ${s.nome}`, o.anno, o.tecnica?.toLowerCase(), misure].filter(Boolean).join(", ") + "." + (galleria ? ` Galleria: ${galleria.nome}.` : "") + (o.anno ? "" : " Dettagli e foto in arrivo.");
+---
+
+<Base
+  titolo={`${o.titolo}, ${s.nome}`}
+  descrizione={descrizione}
+  tema="chiaro"
+  immagine={o.foto}
+  pagina={{ "@type": "ItemPage", mainEntity: { "@id": opera["@id"] } }}
+  schema={[opera]}
+  briciole={[["Opere", "/opere/"], [s.nome, `/opere/${s.slug}/`], [o.titolo, url]]}
+>
+  <article class="scheda">
+    <div class="scheda_immagine rivela" style={`aspect-ratio: ${w} / ${h}; --r: ${w / h}`}>
+      {
+        o.foto ? (
+          <img src={o.foto} alt={`${o.titolo}, Marco Adamo`} data-zoomabile />
+        ) : (
+          <div class="segnaposto">
+            <span class="etichetta">Foto in arrivo</span>
+          </div>
+        )
+      }
+    </div>
+    <div class="scheda_testo">
+      <a class="etichetta rivela" href={`/opere/${s.slug}/`} data-tema-link="chiaro">{s.nome}</a>
+      <h1 class="scheda_titolo h2 rivela"><em>{o.titolo}</em></h1>
+      <dl class="parametri rivela">
+        <dt>Serie</dt><dd>{s.nome}</dd>
+        {o.anno && <><dt>Anno</dt><dd>{o.anno}</dd></>}
+        {o.tecnica && <><dt>Tecnica</dt><dd>{o.tecnica}</dd></>}
+        {misure && <><dt>Misure</dt><dd>{misure} <span class="pollici">({pollici})</span></dd></>}
+        {galleria && <><dt>Galleria</dt><dd>{galleria.nome}</dd></>}
+      </dl>
+      <div class="rivela">
+        <Bottone href={o.link ?? galleria?.url ?? "/contatti/"} testo="Richiedi disponibilità" tema="chiaro" esterno={!!galleria} />
+      </div>
+    </div>
+  </article>
+
+  {
+    (prec || succ) && (
+      <nav class="vicini" aria-label={`Altre opere di ${s.nome}`}>
+        {prec && (
+          <a class="vicini_prec" href={urlOpera(prec)} data-tema-link="chiaro">
+            <span class="etichetta">Precedente</span>
+            <span class="doppio corsivo" data-testo={prec.titolo}>{prec.titolo}</span>
+          </a>
+        )}
+        {succ && (
+          <a class="vicini_succ" href={urlOpera(succ)} data-tema-link="chiaro">
+            <span class="etichetta">Successiva</span>
+            <span class="doppio corsivo" data-testo={succ.titolo}>{succ.titolo}</span>
+          </a>
+        )}
+      </nav>
+    )
+  }
+
+  {
+    altre.length > 0 && (
+      <section class="altre">
+        <h2 class="h3 rivela">Altre opere della serie</h2>
+        <Griglia opere={altre} />
+      </section>
+    )
+  }
+
+  <Guida sopra="Torna a" href="/opere/" testo="Tutte le opere" tema="chiaro" />
+</Base>
+
+<script>
+  // Lo zoom segue il mouse: si ingrandisce la parte dell'opera sotto il puntatore.
+  for (const img of document.querySelectorAll<HTMLImageElement>("[data-zoomabile]")) {
+    const box = img.parentElement!;
+    box.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = box.getBoundingClientRect();
+      img.style.transformOrigin = `${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`;
+    });
+  }
+</script>
+
+<style>
+  .scheda { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8%; align-items: start; }
+  .scheda_immagine { position: sticky; top: 120px; width: min(100%, calc((100vh - 200px) * var(--r))); overflow: hidden; }
+  .scheda_immagine img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease, transform-origin 1s ease-out; }
+  @media (hover: hover) { .scheda_immagine:hover img { transform: scale(2); cursor: zoom-in; } }
+  .scheda_testo { padding-top: 40px; }
+  .scheda_titolo { margin: 16px 0 50px; }
+  .scheda .parametri { margin: 0 0 60px; }
+  .pollici { color: var(--secondario); }
+  @media (max-width: 980px) {
+    .scheda { grid-template-columns: 1fr; }
+    .scheda_immagine { position: static; width: 100%; }
+  }
+
+  .vicini { display: flex; justify-content: space-between; gap: 40px; margin-top: 130px; padding: 40px 0; border-block: 1px solid var(--riga); }
+  .vicini a { display: flex; flex-direction: column; gap: 10px; font-size: 30px; line-height: 1.2; }
+  .vicini_succ { margin-left: auto; align-items: flex-end; text-align: right; }
+  .altre { margin-top: 130px; }
+  .altre h2 { margin-bottom: 60px; }
+</style>
