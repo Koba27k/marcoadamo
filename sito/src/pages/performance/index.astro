@@ -1,4 +1,5 @@
 ---
+import { percorso } from "../../data/sito";
 import Base from "../../layouts/Base.astro";
 import Guida from "../../components/Guida.astro";
 import { performance } from "../../data/archivio";
@@ -25,7 +26,7 @@ const elenco = [...performance].sort((a, b) => b.data.localeCompare(a.data));
     {
       elenco.map((p, i) => (
         <li class:list={["riga rivela", { "riga--destra": i % 2 }]}>
-          <a class="riga_link" href={`/performance/${p.slug}/`} data-tema-link="scuro">
+          <a class="riga_link" href={percorso(`/performance/${p.slug}/`)} data-tema-link="scuro">
             <span class="riga_immagine">
               <span class="segnaposto">
                 <span class="etichetta">Foto in arrivo</span>

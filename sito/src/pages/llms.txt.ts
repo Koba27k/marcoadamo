@@ -5,11 +5,11 @@ import { NOME } from "../data/sito";
 import { serie, tutteLeOpere } from "../data/opere";
 import { mostre, performance, gallerie, INSTAGRAM } from "../data/archivio";
 import { articoli, LOGHI } from "../data/stampa";
-import { CHI_E } from "../data/seo";
+import { CHI_E, assoluto } from "../data/seo";
 import { periodo } from "../scripts/date";
 
-export const GET: APIRoute = ({ site }) => {
-  const u = (percorso: string) => new URL(percorso, site).href;
+export const GET: APIRoute = () => {
+  const u = assoluto;
   const pubblici = articoli.filter((a) => !a.verificare).sort((a, b) => b.data.localeCompare(a.data));
   const righe = [
     `# ${NOME}`,

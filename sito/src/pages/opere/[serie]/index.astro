@@ -1,4 +1,5 @@
 ---
+import { percorso } from "../../../data/sito";
 import Base from "../../../layouts/Base.astro";
 import Guida from "../../../components/Guida.astro";
 import Griglia from "../../../components/Griglia.astro";
@@ -19,7 +20,7 @@ const opere = tutteLeOpere.filter((o) => o.serie.slug === s.slug);
   briciole={[["Opere", "/opere/"], [s.nome, `/opere/${s.slug}/`]]}
 >
   <header class="intestazione">
-    <a class="etichetta rivela" href="/opere/" data-tema-link="chiaro">Opere</a>
+    <a class="etichetta rivela" href={percorso("/opere/")} data-tema-link="chiaro">Opere</a>
     <h1 class="rivela">{s.nome}</h1>
     <p class="intro spostato rivela">{s.testo ?? [s.anni, `${opere.length} opere`].filter(Boolean).join(" · ")}</p>
   </header>

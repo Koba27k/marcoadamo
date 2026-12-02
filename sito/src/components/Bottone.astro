@@ -1,6 +1,6 @@
 ---
 // Bottone a filetto: al passaggio si disegna il contorno e il testo lascia il posto alla freccia.
-import type { Tema } from "../data/sito";
+import { percorso, type Tema } from "../data/sito";
 interface Props {
   href: string;
   testo: string;
@@ -10,7 +10,7 @@ interface Props {
 const { href, testo, tema, esterno = false } = Astro.props;
 ---
 
-<a class="bottone" href={href} data-tema-link={tema} target={esterno ? "_blank" : undefined} rel={esterno ? "noopener" : undefined}>
+<a class="bottone" href={percorso(href)} data-tema-link={tema} target={esterno ? "_blank" : undefined} rel={esterno ? "noopener" : undefined}>
   <span class="bottone_testo">{testo}</span>
   <svg class="bottone_freccia" viewBox="0 0 21 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5h20M15.5.5 20 5l-4.5 4.5" /></svg>
 </a>

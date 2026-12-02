@@ -3,9 +3,9 @@ import "@fontsource-variable/inter";
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
 import Loader from "../components/Loader.astro";
-import { MENU, NOME, DESCRIZIONE, EMAIL, type Tema } from "../data/sito";
+import { MENU, NOME, DESCRIZIONE, EMAIL, percorso, type Tema } from "../data/sito";
 import { INSTAGRAM } from "../data/archivio";
-import { assoluto, nodoPersona, nodoSito, ID_SITO, persona } from "../data/seo";
+import { assoluto, nodoPersona, nodoSito, ID_SITO, persona, INDICIZZABILE } from "../data/seo";
 
 interface Props {
   titolo?: string;
@@ -50,7 +50,7 @@ const grafo = {
   ],
 };
 const qui = Astro.url.pathname;
-const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(href));
+const attiva = (href: string) => (href === percorso("/") ? qui === href : qui.startsWith(href));
 ---
 
 <!doctype html>
@@ -58,7 +58,7 @@ const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(hr
   <head>
     <meta charset="utf-8" />
     <!-- il campo sfocato fa da fondo a caricamento e tenda: deve esserci prima del primo fotogramma -->
-    <link rel="preload" href="/sfondo/erba.webp" as="image" type="image/webp" />
+    <link rel="preload" href={percorso("/sfondo/erba.webp")} as="image" type="image/webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titoloPagina}</title>
     <meta name="description" content={descrizione} />
@@ -71,9 +71,10 @@ const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(hr
     <meta property="og:description" content={descrizione} />
     <meta property="og:image" content={anteprima} />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="sitemap" type="application/xml" href={percorso("/sitemap.xml")} />
+    {!INDICIZZABILE && <meta name="robots" content="noindex" />}
     <script type="application/ld+json" set:html={JSON.stringify(grafo).replace(/</g, "\\u003c")} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href={percorso("/favicon.svg")} type="image/svg+xml" />
     <script is:inline>
       // Prima del primo disegno: il logo si anima una volta per sessione (mai con le animazioni ridotte),
       // e se si arriva da un cambio pagina la tenda copre già lo schermo.
@@ -99,7 +100,7 @@ const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(hr
         <span class="croce" aria-hidden="true"><i></i><i></i></span>
         <span class="visually-hidden">Menu</span>
       </button>
-      <a href="/" class="testata_logo" data-tema-link="scuro" aria-label={`${NOME}, home`}>
+      <a href={percorso("/")} class="testata_logo" data-tema-link="scuro" aria-label={`${NOME}, home`}>
         <Logo class="testata_logo-svg" titolo={NOME} data-logo-header />
       </a>
     </header>
@@ -119,7 +120,7 @@ const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(hr
           <ul class="menu_contatti testo-piccolo">
             {EMAIL && <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>}
             <li><a href={INSTAGRAM} rel="noopener" target="_blank">Instagram</a></li>
-            <li><a href="/contatti/" data-tema-link="chiaro">Gallerie</a></li>
+            <li><a href={percorso("/contatti/")} data-tema-link="chiaro">Gallerie</a></li>
           </ul>
         </div>
       </div>
@@ -133,7 +134,7 @@ const attiva = (href: string) => (href === "/" ? qui === "/" : qui.startsWith(hr
       <span>© {new Date().getFullYear()} {NOME}</span>
       <span class="piede_link">
         <a href={INSTAGRAM} rel="noopener" target="_blank">Instagram</a>
-        <a href="/contatti/" data-tema-link="chiaro">Gallerie e contatti</a>
+        <a href={percorso("/contatti/")} data-tema-link="chiaro">Gallerie e contatti</a>
       </span>
     </footer>
 

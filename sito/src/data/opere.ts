@@ -1,3 +1,5 @@
+import { percorso } from "./sito";
+
 // Serie e opere. Titoli, anni, tecniche, misure e foto vengono dalle schede di Galleria d'Arte Contini e SimonBart
 // (dicembre 2026). Le foto sono delle gallerie: uso provvisorio, da sostituire con quelle dello studio.
 // I raggruppamenti in serie sono nostri e vanno confermati con Marco (CONCEPT.md).
@@ -135,13 +137,13 @@ const elenco: Serie[] = [
 // Le opere prese da una galleria hanno la foto in public/opere/{serie}/{opera}.webp (scaricate il 2 dicembre 2026).
 export const serie: Serie[] = elenco.map((s) => ({
   ...s,
-  opere: s.opere.map((o) => (o.link ? { ...o, foto: `/opere/${s.slug}/${o.slug}.webp` } : o)),
+  opere: s.opere.map((o) => (o.link ? { ...o, foto: percorso(`/opere/${s.slug}/${o.slug}.webp`) } : o)),
 }));
 
 // Gli URL sono /opere/{serie}/{opera}: titoli uguali in serie diverse non si scontrano.
 export const tutteLeOpere = serie.flatMap((s) => s.opere.map((o) => ({ ...o, serie: s })));
 export type OperaInSerie = (typeof tutteLeOpere)[number];
-export const urlOpera = (o: OperaInSerie) => `/opere/${o.serie.slug}/${o.slug}/`;
+export const urlOpera = (o: OperaInSerie) => percorso(`/opere/${o.serie.slug}/${o.slug}/`);
 // Le due larghezze di ogni foto, per srcset.
 export const srcset = (foto: string) => `${foto.replace(/\.webp$/, "-700.webp")} 700w, ${foto} 1600w`;
 

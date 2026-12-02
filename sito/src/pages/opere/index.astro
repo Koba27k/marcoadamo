@@ -1,4 +1,5 @@
 ---
+import { percorso } from "../../data/sito";
 import Base from "../../layouts/Base.astro";
 import Guida from "../../components/Guida.astro";
 import Griglia from "../../components/Griglia.astro";
@@ -24,7 +25,7 @@ import { serie, tutteLeOpere, formato } from "../../data/opere";
           const [w, h] = formato(prima);
           return (
             <li class="rivela">
-              <a class="serie_voce" href={`/opere/${s.slug}/`} data-tema-link="chiaro">
+              <a class="serie_voce" href={percorso(`/opere/${s.slug}/`)} data-tema-link="chiaro">
                 <span class="serie_numero etichetta">{String(i + 1).padStart(2, "0")}</span>
                 <span class="serie_nome h2 doppio" data-testo={s.nome}>{s.nome}</span>
                 <span class="serie_conta">{s.opere.length} opere</span>

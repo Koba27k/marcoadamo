@@ -1,4 +1,5 @@
 ---
+import { percorso } from "../data/sito";
 // Studio: righe a zig-zag testo / immagine come l'About di RZ, poi la cronologia.
 // I testi sono di servizio, costruiti sui fatti raccolti (CONCEPT.md): da sostituire con la bio di Marco.
 import Base from "../layouts/Base.astro";
@@ -11,9 +12,9 @@ import { anno } from "../scripts/date";
 // Foto pubblicate da galleria e stampa (scaricate il 2 dicembre 2026): uso provvisorio, da sostituire con quelle dello studio.
 // fuoco = object-position, per tenere Marco nell'inquadratura verticale.
 const capitoli = [
-  { titolo: "Il gesto", foto: "/studio/il-gesto.webp", alt: "Marco Adamo nello studio con il pallone in mano, davanti alla tela", credito: "Gazzetta di Napoli", fuoco: "78% 50%", testo: "Marco Adamo dipinge con il pallone. Lo intinge nel colore e lo calcia contro la tela: ogni impatto lascia una traccia, e il quadro è la somma delle tracce." },
-  { titolo: "Il campo", foto: "/studio/il-campo.webp", alt: "Marco Adamo con il pallone sul campo dello Stadio Dall'Ara, accanto ai giocatori del Bologna e alla tela", credito: "exibart", fuoco: "18% 50%", testo: "Nato a Gallipoli nel 1990 e cresciuto ad Alliste, gioca in Serie D dal 2010. Nel 2015 lascia il calcio e si trasferisce a Roma. Nel 2018 dipinge la prima Pallonata su tela." },
-  { titolo: "Lo studio", foto: "/studio/lo-studio.webp", alt: "Tre opere di Marco Adamo allestite alla Galleria d'Arte Contini", credito: "Galleria d'Arte Contini", fuoco: "30% 50%", testo: `Vive e lavora a Roma, a Trastevere. Lo rappresentano ${elencoGallerie}.` },
+  { titolo: "Il gesto", foto: percorso("/studio/il-gesto.webp"), alt: "Marco Adamo nello studio con il pallone in mano, davanti alla tela", credito: "Gazzetta di Napoli", fuoco: "78% 50%", testo: "Marco Adamo dipinge con il pallone. Lo intinge nel colore e lo calcia contro la tela: ogni impatto lascia una traccia, e il quadro è la somma delle tracce." },
+  { titolo: "Il campo", foto: percorso("/studio/il-campo.webp"), alt: "Marco Adamo con il pallone sul campo dello Stadio Dall'Ara, accanto ai giocatori del Bologna e alla tela", credito: "exibart", fuoco: "18% 50%", testo: "Nato a Gallipoli nel 1990 e cresciuto ad Alliste, gioca in Serie D dal 2010. Nel 2015 lascia il calcio e si trasferisce a Roma. Nel 2018 dipinge la prima Pallonata su tela." },
+  { titolo: "Lo studio", foto: percorso("/studio/lo-studio.webp"), alt: "Tre opere di Marco Adamo allestite alla Galleria d'Arte Contini", credito: "Galleria d'Arte Contini", fuoco: "30% 50%", testo: `Vive e lavora a Roma, a Trastevere. Lo rappresentano ${elencoGallerie}.` },
 ];
 
 // Fino al 2018 a mano; dal 2024 la cronologia si legge dall'archivio di mostre e performance.
@@ -40,7 +41,7 @@ const domande = [
   { d: "Come dipinge Marco Adamo?", r: "Intinge il pallone nel colore e lo calcia contro la tela, in studio o dal vivo durante le performance: ogni impatto lascia un'impronta, e la composizione nasce dalla somma dei tiri. Si definisce Football Action Painter." },
   { d: "Dove si vedono e si acquistano le sue opere?", r: `Nelle gallerie che lo rappresentano: ${elenco(gallerie.map((g) => `${g.nome} (${g.citta.replace(" · ", " e ")})`))}.` },
   { d: "Quali sono le sue mostre personali?", r: `${elenco(personali.map((m) => `${m.titolo} (${m.luogo}, ${m.citta}, ${anno(m.inizio)})`))}.` },
-  { d: "Chi ha scritto di lui?", r: `${elenco(LOGHI.map((l) => l.testata))}, tra le altre testate.`, link: "/stampa/" },
+  { d: "Chi ha scritto di lui?", r: `${elenco(LOGHI.map((l) => l.testata))}, tra le altre testate.`, link: percorso("/stampa/") },
 ];
 const faq = {
   "@type": "FAQPage",

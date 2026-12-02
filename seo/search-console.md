@@ -2,14 +2,25 @@
 
 Stato: **da fare.** Si fa dopo che il sito è online sul dominio vero. Le operazioni su Search Console le fai tu dal tuo account Google: io non posso accedere al tuo account né inserire credenziali.
 
+## 0. Indirizzo temporaneo: GitHub Pages
+
+Finché non c'è il dominio, il sito è online all'indirizzo https://koba27k.github.io/marcoadamo/. Lo pubblica la GitHub Action `.github/workflows/pages.yml` a ogni push su `main`.
+
+Su quell'indirizzo ogni pagina esce con `noindex`, e il `robots.txt` blocca tutto. Così Google non indicizza l'indirizzo temporaneo e non bisogna migrare niente dopo. Non va aggiunto a Search Console.
+
+La prima volta va attivato a mano: nel repository apri Settings → Pages e in "Source" scegli **GitHub Actions**.
+
 ## 1. Collegare il dominio (prima della build)
 
 1. In `sito/astro.config.mjs` sostituisci il segnaposto con il dominio vero:
    ```js
-   const SITO = "https://www.ilDominioDiMarco.it";
+   const SITO = process.env.SITO ?? "https://www.ilDominioDiMarco.it";
    ```
-2. Lancia `npx astro build` da `sito/`. L'avviso "Dominio segnaposto" deve sparire.
-3. Lancia `python ../seo/verifica-seo.py dist https://www.ilDominioDiMarco.it`. Deve rispondere "nessun errore".
+   Poi togli le righe `SITO` e `BASE` dalla Action.
+
+   Per tenere GitHub Pages con il dominio vero: in Settings → Pages → "Custom domain" scrivi il dominio. Il sito passa alla radice, e `noindex` e il blocco in `robots.txt` spariscono da soli.
+2. Lancia `npx astro build` da `sito/`. L'avviso "non è il dominio definitivo" deve sparire.
+3. Lancia `python ../seo/verifica-seo.py dist https://www.ilDominioDiMarco.it` e `python ../seo/verifica-link.py dist https://www.ilDominioDiMarco.it /`. Tutti e due devono rispondere "nessun errore".
 4. Pubblica la cartella `sito/dist/` sull'hosting. Scegli una sola versione del dominio, con o senza `www`, e reindirizza l'altra con un 301.
 
 ## 2. Controllare che il sito risponda

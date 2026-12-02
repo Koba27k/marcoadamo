@@ -1,11 +1,13 @@
 // Dati strutturati schema.org (JSON-LD). Ogni pagina porta il sito e Marco come entità con @id stabili;
 // le pagine aggiungono i propri nodi (opera, evento, articoli) e li legano a Marco per @id.
 // I fatti sono quelli già visibili nel sito: niente in questi nodi che la pagina non dica.
-import { NOME } from "./sito";
+import { NOME, percorso } from "./sito";
 import { INSTAGRAM, gallerie } from "./archivio";
 
-// site di astro.config.mjs
-export const assoluto = (percorso: string) => new URL(percorso, import.meta.env.SITE).href;
+// site e base di astro.config.mjs
+export const assoluto = (p: string) => new URL(percorso(p), import.meta.env.SITE).href;
+// Si indicizza solo il dominio definitivo: il segnaposto e gli indirizzi temporanei (GitHub Pages) restano fuori da Google.
+export const INDICIZZABILE = !/\.(example|github\.io)$/.test(new URL(import.meta.env.SITE).hostname);
 export const ID_PERSONA = assoluto("/#persona");
 export const ID_SITO = assoluto("/#sito");
 export const persona = { "@id": ID_PERSONA };

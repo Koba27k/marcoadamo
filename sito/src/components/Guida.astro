@@ -1,6 +1,6 @@
 ---
 // Chiusura di ogni pagina interna: un invito grande alla pagina che viene dopo.
-import type { Tema } from "../data/sito";
+import { percorso, type Tema } from "../data/sito";
 interface Props {
   sopra: string;
   href: string;
@@ -12,5 +12,5 @@ const { sopra, href, testo, tema } = Astro.props;
 
 <nav class="guida rivela" aria-label="Continua">
   <p class="etichetta">{sopra}</p>
-  <a class="guida_link h1" href={href} data-tema-link={tema}><span class="doppio" data-testo={testo}>{testo}</span></a>
+  <a class="guida_link h1" href={percorso(href)} data-tema-link={tema}><span class="doppio" data-testo={testo}>{testo}</span></a>
 </nav>

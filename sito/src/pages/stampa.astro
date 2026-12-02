@@ -1,4 +1,5 @@
 ---
+import { percorso } from "../data/sito";
 import Base from "../layouts/Base.astro";
 import Guida from "../components/Guida.astro";
 import { articoli, LOGHI } from "../data/stampa";
@@ -49,7 +50,7 @@ const rassegna = {
     {testate.map((t) => (
       <li>
         <a href={t.articolo.url} rel="noopener" target="_blank" title={t.articolo.titolo}>
-          <span class="testate_logo" aria-hidden="true" style={`--logo: url(/stampa/${t.logo}.webp); --larghezza: ${t.larghezza}; aspect-ratio: ${t.proporzione}`}></span>
+          <span class="testate_logo" aria-hidden="true" style={`--logo: url(${percorso(`/stampa/${t.logo}.webp`)}); --larghezza: ${t.larghezza}; aspect-ratio: ${t.proporzione}`}></span>
           <span class="visually-hidden">{t.testata}: {t.articolo.titolo}</span>
         </a>
       </li>
